@@ -1074,6 +1074,12 @@ class CountVectorizer(_VectorizerMixin, BaseEstimator):
         in the mapping should not be repeated and should not have any gap
         between 0 and the largest index.
 
+        When using a fixed vocabulary together with ``ngram_range`` and
+        ``analyzer`` set to ``'word'`` or ``'char'``, the vocabulary
+        entries are expected to be the final n-grams (e.g.
+        ``("aa", "ab")`` for character bigrams) rather than the original
+        unigram tokens.
+
     binary : bool, default=False
         If True, all non zero counts are set to 1. This is useful for discrete
         probabilistic models that model binary events rather than integer
@@ -1875,6 +1881,12 @@ class TfidfVectorizer(CountVectorizer):
         Either a Mapping (e.g., a dict) where keys are terms and values are
         indices in the feature matrix, or an iterable over terms. If not
         given, a vocabulary is determined from the input documents.
+
+        When using a fixed vocabulary together with ``ngram_range`` and
+        ``analyzer`` set to ``'word'`` or ``'char'``, the vocabulary
+        entries are expected to be the final n-grams (e.g.
+        ``("aa", "ab")`` for character bigrams) rather than the original
+        unigram tokens.
 
     binary : bool, default=False
         If True, all non-zero term counts are set to 1. This does not mean

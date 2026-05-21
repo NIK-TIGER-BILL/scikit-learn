@@ -357,6 +357,39 @@ def test_countvectorizer_custom_vocabulary_gap_index():
         vect.fit(["pasta_verdura"])
 
 
+def test_countvectorizer_fixed_vocabulary_with_ngrams():
+    """Regression test for fixed vocabulary with character n-grams.
+
+    When a fixed vocabulary is used together with ``ngram_range`` and
+    ``analyzer`` set to ``'word'`` or ``'char'``, the vocabulary entries
+    are expected to be the final n-grams rather than the original unigram
+    tokens.
+    """
+    # Character bigrams: the fixed vocabulary must contain bigrams.
+    vocab = {"aa": 0, "ab": 1, "ac": 2}
+    vect = CountVectorizer(vocabulary=vocab, ngram_range=(2, 2), analyzer="char")
+    X = vect.fit_transform(["aab", "aac"])
+    assert X.shape[1] == len(vocab)
+    assert vect.vocabulary_ == vocab
+
+    # Word bigrams: the fixed vocabulary must contain word bigrams.
+    vocab = {"pizza beer": 0, "beer coke": 1}
+    vect = CountVectorizer(vocabulary=vocab, ngram_range=(2, 2), analyzer="word")
+    X = vect.fit_transform(["pizza beer coke"])
+    assert X.shape[1] == len(vocab)
+    assert vect.vocabulary_ == vocab
+
+
+def test_tfidfvectorizer_fixed_vocabulary_with_ngrams():
+    """Regression test for fixed vocabulary with character n-grams in
+    TfidfVectorizer."""
+    vocab = {"aa": 0, "ab": 1}
+    vect = TfidfVectorizer(vocabulary=vocab, ngram_range=(2, 2), analyzer="char")
+    X = vect.fit_transform(["aab"])
+    assert X.shape[1] == len(vocab)
+    assert vect.vocabulary_ == vocab
+
+
 def test_countvectorizer_stop_words():
     cv = CountVectorizer()
     cv.set_params(stop_words="english")
