@@ -30,6 +30,11 @@ are invoked at specific steps of the :term:`fitting` process.
 Registering callbacks
 *********************
 
+.. note::
+
+  The :class:`~ProgressBar` callback requires the ``rich`` package to be installed.
+  You can install it by running :code:`pip install rich`.
+
 Estimators that support callbacks expose a :meth:`~CallbackSupportMixin.set_callbacks`
 method to register callbacks on them. The following example shows how to register a
 :class:`~ProgressBar` callback on a :class:`~sklearn.linear_model.LogisticRegression`::
