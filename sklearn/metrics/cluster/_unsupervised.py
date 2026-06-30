@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import functools
+import warnings
 from numbers import Integral
 
 import numpy as np
@@ -67,7 +68,10 @@ def silhouette_score(
     b)``.  To clarify, ``b`` is the distance between a sample and the nearest
     cluster that the sample is not a part of.
     Note that Silhouette Coefficient is only defined if number of labels
-    is ``2 <= n_labels <= n_samples - 1``.
+    is ``2 <= n_labels <= n_samples - 1``. When ``n_labels == 1``, a
+    :class:`~warnings.UserWarning` is issued and the worst possible score
+    ``-1.0`` is returned, which is convenient for hyperparameter search
+    pipelines that may occasionally produce a single cluster.
 
     This function returns the mean Silhouette Coefficient over all samples.
     To obtain the values for each sample, use :func:`silhouette_samples`.
@@ -222,7 +226,9 @@ def silhouette_samples(X, labels, *, metric="euclidean", **kwds):
     sample.  The Silhouette Coefficient for a sample is ``(b - a) / max(a,
     b)``.
     Note that Silhouette Coefficient is only defined if number of labels
-    is 2 ``<= n_labels <= n_samples - 1``.
+    is 2 ``<= n_labels <= n_samples - 1``. When ``n_labels == 1``, a
+    :class:`~warnings.UserWarning` is issued and ``-1.0`` is returned for
+    every sample.
 
     This function returns the Silhouette Coefficient for each sample.
 
@@ -300,8 +306,16 @@ def silhouette_samples(X, labels, *, metric="euclidean", **kwds):
     le = LabelEncoder()
     labels = le.fit_transform(labels)
     n_samples = len(labels)
+    n_labels = len(le.classes_)
+    if n_labels == 1:
+        warnings.warn(
+            "Number of labels is 1. The Silhouette Coefficient is not defined for "
+            "a single cluster; returning -1.0 for all samples.",
+            UserWarning,
+        )
+        return np.full(n_samples, -1.0, dtype=float)
     label_freqs = np.bincount(labels)
-    check_number_of_labels(len(le.classes_), n_samples)
+    check_number_of_labels(n_labels, n_samples)
 
     kwds["metric"] = metric
     reduce_func = functools.partial(

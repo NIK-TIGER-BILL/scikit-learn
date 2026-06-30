@@ -49,6 +49,22 @@ def test_silhouette(sparse_container, sample_size):
     assert score_precomputed == pytest.approx(score_euclidean)
 
 
+def test_silhouette_single_cluster():
+    # When there is a single cluster, the silhouette coefficient is undefined.
+    # We return -1.0 (the worst possible score) and issue a UserWarning.
+    X = [[0.0], [1.0], [2.0]]
+    labels = [0, 0, 0]
+
+    msg = "Number of labels is 1"
+    with pytest.warns(UserWarning, match=msg):
+        score = silhouette_score(X, labels)
+    assert score == -1.0
+
+    with pytest.warns(UserWarning, match=msg):
+        samples = silhouette_samples(X, labels)
+    assert_array_equal(samples, [-1.0, -1.0, -1.0])
+
+
 def test_cluster_size_1():
     # Assert Silhouette Coefficient == 0 when there is 1 sample in a cluster
     # (cluster 0). We also test the case where there are identical samples
